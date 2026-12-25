@@ -291,7 +291,7 @@ summary{cursor:pointer;min-height:44px;font:900 20px/44px var(--big)}
       <label>访问令牌（只存在这台设备上）<input id="syt" type="password" autocomplete="off"></label>
       <div class="row"><button class="pri" id="syo">开始同步</button><button type="button" id="syx" hidden>停止同步</button></div></form>
     <p id="sys" role="status" class="sub" style="margin-top:8px"></p>
-    <details><summary style="font-size:16px">怎么拿到令牌</summary><ol style="margin:0;padding-left:1.4em"><li>打开 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="color:var(--pen)">GitHub 的新建令牌页</a>。</li><li>Repository access 选 Only select repositories，只勾存档用的那个私人仓库。</li><li>Permissions 里把 Contents 设成 Read and write，别的都不用开。</li><li>生成后复制，粘贴到上面。令牌过期了就重新生成一个。</li></ol></details>
+    <details><summary style="font-size:16px">怎么拿到令牌</summary><ol style="margin:0;padding-left:1.4em"><li>打开 <a id="syg" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="color:var(--pen)">GitHub 的新建令牌页</a>，名字、期限和权限已经填好。</li><li>Repository access 选 Only select repositories，只勾存档用的那个私人仓库。</li><li>看一眼 Permissions 里的 Contents 是不是 Read and write，不是就改过来。别的都不用开。</li><li>点最下面的 Generate token，复制，回来粘贴到上面。每台设备可以各生成一个。</li></ol></details>
   </details>
   <style>#syf input{display:block;width:100%;height:46px;padding:0 12px;border:1.5px solid var(--rule);border-radius:4px;background:none}</style>
 
@@ -366,7 +366,9 @@ window.RPG_APP=true;
       if(navigator.canShare?.({files:[f]})&&/iPhone|iPad/.test(navigator.userAgent)){try{return await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')throw{code:'declined'}}}
       const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}}};
   window.claude={use:async n=>ns[n]||null};
-  const $=i=>document.getElementById(i),show=()=>{$('syr').value=cfg?.repo||'';$('syt').value=cfg?.token||'';$('syx').hidden=!cfg;$('syo').textContent=cfg?'保存并同步':'开始同步';if(!cfg)say('没有开同步，记录只在这台设备上。')};
+  const owner=(location.hostname.match(/^([\w-]+)\.github\.io$/)||[])[1]||'';
+  const $=i=>document.getElementById(i),show=()=>{$('syr').value=cfg?.repo||(owner?owner+'/life-rpg-save':'');$('syt').value=cfg?.token||'';$('syx').hidden=!cfg;$('syo').textContent=cfg?'保存并同步':'开始同步';if(!cfg)say('没有开同步，记录只在这台设备上。')};
+  $('syg').href='https://github.com/settings/personal-access-tokens/new?'+new URLSearchParams({name:'Life RPG',description:'Life RPG sync',expires_in:'365',contents:'write',...(owner?{target_name:owner}:{})});
   show();
   $('syf').onsubmit=e=>{e.preventDefault();const repo=$('syr').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/(\.git)?\/*$/,''),token=$('syt').value.trim();if(!/^[\w.-]+\/[\w.-]+$/.test(repo))return say('仓库要写成“用户名/仓库名”。',true);if(!token)return say('还没填令牌。',true);
     cfg={repo,token};localStorage.setItem(KS,JSON.stringify(cfg));show();say('正在同步…');sync()};
